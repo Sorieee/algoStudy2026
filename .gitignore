@@ -1,0 +1,9 @@
+# Build artifacts
+*.exe
+*.o
+*.obj
+*.out
+
+# IDE
+.idea/
+.vscode/
