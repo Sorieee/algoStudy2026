@@ -1,0 +1,549 @@
+/* 354 俄罗斯套娃信封问题 · 动画讲解 —— 页面框架：配色、面板、输入栏、页签、代码面板、播放控件。
+   舞台内部（信封卡片、f 格子、嵌套图）在 stage.css。
+   深色「开发者工具」风。语义色：琥珀 = 当前，天蓝 = 扫描 / lo，绿 = 已入选的链，红 = 错误，紫 = hi。 */
+:root {
+  --bg: #0f172a;
+  --panel: #161e31;
+  --panel-2: #1d2740;
+  --border: #2c3a55;
+  --border-strong: #3b4d70;
+  --text: #f1f5f9;
+  --muted: #a3b1c6;
+  --accent: #fbbf24;
+  --accent-soft: rgba(251, 191, 36, 0.16);
+  --scan: #38bdf8;
+  --scan-soft: rgba(56, 189, 248, 0.16);
+  --ok: #4ade80;
+  --ok-soft: rgba(74, 222, 128, 0.16);
+  --bad: #f87171;
+  --bad-soft: rgba(248, 113, 113, 0.16);
+  --hi: #c084fc;
+  --mono: "Cascadia Mono", "JetBrains Mono", Consolas, "SF Mono", Menlo, "Courier New", monospace;
+  --sans: "Segoe UI", "Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--text);
+  font: 15px/1.6 var(--sans);
+  background:
+    radial-gradient(900px 420px at 12% -8%, rgba(251, 191, 36, 0.09), transparent 60%),
+    radial-gradient(800px 400px at 92% -12%, rgba(56, 189, 248, 0.10), transparent 60%),
+    var(--bg);
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+code {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--panel-2);
+  color: var(--accent);
+  font: 600 0.92em var(--mono);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.small {
+  font-size: 13px;
+}
+
+.page {
+  display: grid;
+  gap: 14px;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 16px 20px 28px;
+}
+
+/* ───────────── 面板 / 顶栏 ───────────── */
+
+.panel {
+  min-width: 0;
+  padding: 14px 18px;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  background: var(--panel);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.22);
+}
+
+.section-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.badge {
+  padding: 6px 12px;
+  border-radius: 10px;
+  background: var(--accent);
+  color: #1c1919;
+  font: 800 18px/1.2 var(--mono);
+}
+
+.topbar h1 {
+  font-size: 22px;
+  line-height: 1.25;
+}
+
+.subtitle {
+  margin-top: 2px;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.link {
+  padding: 8px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.link:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* 顶区：左边输入，右边当前场景的原理说明 */
+
+.grid-top {
+  display: grid;
+  grid-template-columns: minmax(320px, 500px) minmax(0, 1fr);
+  gap: 14px;
+  align-items: stretch;
+}
+
+/* ───────────── 输入数据 ───────────── */
+
+.data-panel {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+}
+
+.field {
+  display: grid;
+  gap: 6px;
+}
+
+.field-label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+textarea {
+  width: 100%;
+  height: 96px; /* 正好 4 行；行数多时在框内滚动 */
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.5 var(--mono);
+  resize: vertical;
+}
+
+.presets,
+.data-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.msg {
+  min-height: 22px;
+  font-size: 14px;
+}
+
+.msg.is-error {
+  color: var(--bad);
+}
+
+.msg.is-ok {
+  color: var(--ok);
+}
+
+/* ───────────── 按钮 / 开关 ───────────── */
+
+.btn,
+.chip,
+.seg-btn,
+.tab {
+  border: 1px solid var(--border);
+  background: var(--panel-2);
+  color: var(--text);
+  font-family: var(--sans);
+  cursor: pointer;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s, transform 0.15s;
+}
+
+.btn:hover,
+.chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.btn-primary {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #1c1919;
+}
+
+.btn-primary:hover {
+  border-color: #fcd34d;
+  background: #fcd34d;
+  color: #1c1919;
+}
+
+.btn-icon {
+  width: 44px;
+  padding: 0;
+}
+
+.icon {
+  width: 20px;
+  height: 20px;
+  fill: currentColor;
+}
+
+.chip {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+button:focus-visible,
+a:focus-visible,
+textarea:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* ───────────── 场景页签 ───────────── */
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.tab {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  text-align: left;
+  color: var(--muted);
+}
+
+.tab:hover {
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+
+.tab .num {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--panel-2);
+  font: 700 13px var(--mono);
+}
+
+.tab-label {
+  display: grid;
+}
+
+.tab-title {
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.tab small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.tab[aria-pressed="true"] {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
+}
+
+.tab[aria-pressed="true"] .num {
+  background: var(--accent);
+  color: #1c1919;
+}
+
+/* ───────────── 原理说明 ───────────── */
+
+.intro ol {
+  display: grid;
+  gap: 5px;
+  margin: 8px 0 0;
+  padding-left: 22px;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #dbe3f0;
+}
+
+.intro li {
+  break-inside: avoid;
+}
+
+/* 宽屏下原理说明排成两栏，给下面的舞台省出高度 */
+@media (min-width: 1101px) {
+  .intro ol {
+    columns: 2;
+    column-gap: 32px;
+  }
+}
+
+/* ───────────── 舞台 + 侧栏 ───────────── */
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 430px;
+  gap: 14px;
+  align-items: start;
+}
+
+.side {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  position: sticky;
+  top: 14px;
+}
+
+.code {
+  position: relative;
+  max-height: 320px;
+  margin-top: 8px;
+  overflow: auto;
+  padding: 8px 0;
+  border-radius: 10px;
+  background: var(--bg);
+  font: 13px/1.6 var(--mono);
+}
+
+.code-line {
+  display: flex;
+  gap: 12px;
+  padding: 1px 12px 1px 8px;
+  border-left: 3px solid transparent;
+  transition: background-color 0.2s, border-color 0.2s;
+}
+
+/* 长行自动折行，续行缩进对齐到代码开头，避免横向滚动 */
+.code-line .tx {
+  white-space: pre-wrap;
+  padding-left: 2.5ch;
+  text-indent: -2.5ch;
+}
+
+.code-line .ln {
+  flex: none;
+  width: 22px;
+  text-align: right;
+  color: #8395b3; /* 比 #64748b 亮一档：在深底上对比度 5.8:1 */
+  user-select: none;
+}
+
+.code-line.is-active {
+  border-left-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.code-line.is-active .tx {
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.code-line.is-key::after,
+.code-line.is-wrong::after {
+  flex: none;
+  align-self: center;
+  margin-left: auto;
+  padding: 0 8px;
+  border-radius: 999px;
+  font: 600 11px/18px var(--sans);
+  white-space: nowrap;
+}
+
+.code-line.is-key::after {
+  content: "本题关键";
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.code-line.is-wrong::after {
+  content: "错误写法";
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+.code-line.expand {
+  border-left: 2px dashed var(--scan);
+  background: rgba(56, 189, 248, 0.06);
+  color: var(--muted);
+}
+
+.code-line.expand.is-active {
+  border-left: 2px solid var(--accent);
+  color: var(--text);
+}
+
+.tx-comment {
+  color: #8395b3;
+}
+
+.note {
+  margin-top: 8px;
+  min-height: 76px;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* ───────────── 播放控制 ───────────── */
+
+.controls {
+  position: sticky;
+  bottom: 10px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px 22px;
+  background: rgba(22, 30, 49, 0.92);
+  backdrop-filter: blur(8px);
+}
+
+.transport {
+  display: flex;
+  gap: 8px;
+}
+
+.slider {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.slider input {
+  width: 120px;
+  accent-color: var(--accent);
+}
+
+.slider-grow {
+  flex: 1;
+  min-width: 240px;
+}
+
+.slider-grow input {
+  flex: 1;
+  width: auto;
+}
+
+.slider output {
+  min-width: 96px;
+  font: 600 13px var(--mono);
+  color: var(--text);
+}
+
+/* ───────────── 出错提示 / 响应式 / 动效偏好 ───────────── */
+
+.fatal {
+  margin: 12px 20px 0;
+  padding: 12px 16px;
+  border: 1px solid var(--bad);
+  border-radius: 10px;
+  background: var(--bad-soft);
+  color: var(--bad);
+  font-weight: 600;
+}
+
+@media (max-width: 1100px) {
+  .grid-top,
+  .workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .side {
+    position: static;
+  }
+}
+
+@media (max-width: 760px) {
+  .page {
+    padding: 12px 12px 24px;
+  }
+
+  .tabs {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}

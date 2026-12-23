@@ -1,0 +1,413 @@
+/* 舞台内部：图例与工具、信封卡片行、f 数组格子、嵌套示意图与统计块。依赖 style.css 里的变量。 */
+
+.stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin-bottom: 6px;
+}
+
+.legend {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.swatch {
+  width: 14px;
+  height: 14px;
+  border: 2px solid var(--ok);
+  border-radius: 3px;
+  background: var(--ok-soft);
+}
+
+.tools {
+  display: inline-flex;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.tools:empty {
+  display: none;
+}
+
+.seg-btn {
+  height: 36px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 0;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.seg-btn + .seg-btn {
+  border-left: 1px solid var(--border);
+}
+
+.seg-btn.is-on {
+  background: var(--accent);
+  color: #1c1919;
+}
+
+.stage {
+  display: grid;
+  gap: 6px;
+  min-height: 440px;
+  padding: 4px 6px 8px;
+}
+
+.region-caption {
+  min-height: 20px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* ───────────── 信封卡片行 ───────────── */
+
+.region-env {
+  position: relative;
+  height: 126px;
+}
+
+.env-card {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform: translateX(-50%);
+  transition: left 0.55s var(--ease);
+}
+
+.tags {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 22px;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font: 700 12px/1 var(--mono);
+}
+
+.tag-i,
+.tag-mid {
+  background: var(--accent);
+  color: #1c1919;
+}
+
+.tag-j,
+.tag-lo {
+  background: var(--scan);
+  color: #082f49;
+}
+
+.tag-hi {
+  background: var(--hi);
+  color: #2e1065;
+}
+
+.env-box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 56px;
+}
+
+.env-rect {
+  max-width: 100%;
+  border: 2px solid #cbd5e1;
+  border-radius: 3px;
+  background: rgba(148, 163, 184, 0.12);
+  transition: border-color 0.25s, background-color 0.25s, box-shadow 0.25s;
+}
+
+.env-dim {
+  font: 12px/18px var(--mono);
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.env-h {
+  font: 700 20px/28px var(--mono);
+  transition: color 0.25s, transform 0.25s;
+}
+
+.env-card.is-current .env-rect {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  box-shadow: 0 0 0 4px var(--accent-soft);
+}
+
+.env-card.is-current .env-h {
+  color: var(--accent);
+  transform: scale(1.18);
+}
+
+.env-card.is-scan .env-rect {
+  border-color: var(--scan);
+  background: var(--scan-soft);
+}
+
+.env-card.is-scan .env-h {
+  color: var(--scan);
+}
+
+.env-card.is-chain .env-rect {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+}
+
+.env-card.is-chain .env-h {
+  color: var(--ok);
+}
+
+/* ───────────── f 数组格子 ───────────── */
+
+.region-cells {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  min-height: 74px;
+}
+
+.cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 58px;
+}
+
+.cell-value {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 42px;
+  border: 2px solid var(--border);
+  border-radius: 9px;
+  background: var(--panel-2);
+  font: 600 19px var(--mono);
+  transition: border-color 0.25s, background-color 0.25s, color 0.25s, opacity 0.25s;
+}
+
+.cell-index {
+  font: 12px/18px var(--mono);
+  color: var(--muted);
+}
+
+.cell.is-out .cell-value {
+  opacity: 0.35;
+}
+
+.cell.is-current .cell-value {
+  border-color: var(--accent);
+}
+
+.cell.is-mid .cell-value,
+.cell.is-changed .cell-value {
+  animation: pop 0.4s ease-out;
+}
+
+.cell.is-mid .cell-value {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.cell.is-scan .cell-value,
+.cell.is-tail .cell-value {
+  border-color: var(--scan);
+  background: var(--scan-soft);
+  color: var(--scan);
+}
+
+.cell.is-changed .cell-value {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+@keyframes pop {
+  from {
+    transform: scale(1.18);
+  }
+
+  to {
+    transform: scale(1);
+  }
+}
+
+/* ───────────── 嵌套示意图 + 统计 ───────────── */
+
+.region-bottom {
+  display: grid;
+  grid-template-columns: minmax(200px, 250px) minmax(0, 1fr);
+  gap: 18px;
+  margin-top: 4px;
+}
+
+.nest {
+  position: relative;
+  display: grid;
+  gap: 8px;
+}
+
+.nest-box {
+  position: relative;
+  height: 150px;
+  border: 1px dashed var(--border);
+  border-radius: 12px;
+  background: var(--panel-2);
+}
+
+.nest-empty {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 150px;
+  display: grid;
+  place-items: center;
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+  pointer-events: none;
+}
+
+.nest-empty[hidden] {
+  display: none;
+}
+
+.nest.is-invalid .nest-box {
+  border-color: var(--bad);
+  background: var(--bad-soft);
+}
+
+.nest-rect {
+  position: absolute;
+  border: 2px solid;
+  border-radius: 4px;
+  transition: all 0.4s var(--ease);
+}
+
+.nest-label {
+  position: absolute;
+  top: -10px;
+  left: 4px;
+  padding: 0 4px;
+  border-radius: 4px;
+  background: var(--panel-2);
+  font: 600 11px/14px var(--mono);
+  white-space: nowrap;
+}
+
+.nest.is-invalid .nest-label {
+  background: var(--bad-soft);
+}
+
+.nest-rect.is-inner .nest-label {
+  top: 2px;
+}
+
+.nest-label.is-right {
+  right: 4px;
+  left: auto;
+}
+
+.chain-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  font: 600 13px var(--mono);
+}
+
+.chain-note {
+  min-height: 20px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.bottom-side {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 10px;
+}
+
+.stat {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--panel-2);
+}
+
+.stat-label {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.stat-value {
+  margin-top: 2px;
+  font: 600 22px/28px var(--mono);
+}
+
+.stat.is-accent {
+  border-color: var(--accent);
+}
+
+.stat.is-accent .stat-value {
+  color: var(--accent);
+}
+
+.banner {
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.banner.is-ok {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.banner.is-bad {
+  border-color: var(--bad);
+  background: var(--bad-soft);
+  color: var(--bad);
+}
+
+@media (max-width: 760px) {
+  .region-bottom {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

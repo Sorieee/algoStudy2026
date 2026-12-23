@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>354. 俄罗斯套娃信封问题 · 动画讲解</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="stage.css">
+</head>
+<body>
+  <div class="page">
+
+    <header class="topbar">
+      <div class="brand">
+        <span class="badge">354</span>
+        <div>
+          <h1>俄罗斯套娃信封问题</h1>
+          <p class="subtitle">按力扣官方题解做的交互式动画：排序降维 → O(n²) 动态规划 → O(n log n) 贪心 + 二分</p>
+        </div>
+      </div>
+      <a class="link" target="_blank" rel="noopener noreferrer"
+         href="https://leetcode.cn/problems/russian-doll-envelopes/solutions/633231/e-luo-si-tao-wa-xin-feng-wen-ti-by-leetc-wj68/">
+        对照官方题解
+      </a>
+    </header>
+
+    <div class="grid-top">
+      <section class="panel data-panel" aria-labelledby="data-title">
+        <label class="field">
+          <span class="field-label" id="data-title">输入 envelopes（每行「宽,高」，或 <code>[[5,4],[6,4]]</code>；最多 24 个）</span>
+          <textarea id="input" rows="4" spellcheck="false" autocomplete="off" aria-describedby="data-msg"></textarea>
+        </label>
+        <div class="presets" id="presets" role="group" aria-label="预设数据"></div>
+        <div class="data-actions">
+          <button type="button" class="btn btn-primary" id="apply">应用输入</button>
+          <button type="button" class="btn" id="random">随机来一组</button>
+        </div>
+        <p class="msg" id="data-msg" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="panel intro" aria-labelledby="scene-title">
+        <h2 class="section-title" id="scene-title"></h2>
+        <ol id="scene-intro"></ol>
+      </section>
+    </div>
+
+    <nav class="tabs" id="tabs" aria-label="讲解场景"></nav>
+
+    <main class="workspace">
+      <div class="panel stage-wrap">
+        <div class="stage-head">
+          <div class="legend" aria-label="图例">
+            <span class="legend-item"><span class="tag tag-i">i</span>当前元素</span>
+            <span class="legend-item"><span class="tag tag-j">j</span>正在比较</span>
+            <span class="legend-item"><span class="swatch swatch-chain"></span>在当前的链里</span>
+            <span class="legend-item"><span class="tag tag-lo">lo</span><span class="tag tag-hi">hi</span>二分区间</span>
+            <span class="legend-item"><span class="tag tag-mid">mid</span>二分中点</span>
+          </div>
+          <div class="tools" id="tools"></div>
+        </div>
+        <div class="stage" id="stage"></div>
+      </div>
+      <aside class="side">
+        <div class="panel note-panel">
+          <h2 class="section-title">当前这一步</h2>
+          <p class="note" id="note" aria-live="polite"></p>
+        </div>
+        <div class="panel code-panel">
+          <h2 class="section-title">官方题解 C++（节选）</h2>
+          <div class="code" id="code"></div>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="panel controls" aria-label="播放控制">
+      <div class="transport">
+        <button type="button" class="btn btn-icon" id="restart" title="回到第一步（Home）" aria-label="回到第一步"></button>
+        <button type="button" class="btn btn-icon" id="prev" title="上一步（←）" aria-label="上一步"></button>
+        <button type="button" class="btn btn-icon btn-primary" id="play" title="播放（空格）" aria-label="播放"></button>
+        <button type="button" class="btn btn-icon" id="next" title="下一步（→）" aria-label="下一步"></button>
+      </div>
+      <label class="slider">
+        <span>速度</span>
+        <input type="range" id="speed" min="0.5" max="4" step="0.5" value="1">
+        <output id="speed-out" for="speed">1×</output>
+      </label>
+      <label class="slider slider-grow">
+        <span>进度</span>
+        <input type="range" id="progress" min="0" max="0" value="0" step="1">
+        <output id="progress-out" for="progress">第 1 / 1 步</output>
+      </label>
+    </footer>
+
+  </div>
+
+  <!-- 经典脚本按顺序加载：不依赖任何构建工具，直接双击就能离线打开 -->
+  <script src="js/util.js"></script>  <script src="js/data.js"></script>
+  <script src="js/notes.js"></script>
+  <script src="js/algo.js"></script>
+  <script src="js/snippets.js"></script>
+  <script src="js/views.js"></script>
+  <script src="js/scene-reduce.js"></script>
+  <script src="js/scene-dp.js"></script>
+  <script src="js/scene-greedy.js"></script>
+  <script src="js/player.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
